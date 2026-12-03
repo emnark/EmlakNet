@@ -1,0 +1,26 @@
+@{ ViewData["Title"] = "E-posta Doğrulama"; }
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow-sm p-4 text-center">
+            @if (ViewBag.MailSent == true)
+            {
+                <h4 class="text-success mb-3">Doğrulama E-postası Gönderildi!</h4>
+                <p>
+                    <strong>@ViewBag.Email</strong> adresine bir doğrulama bağlantısı gönderdik.
+                    Giriş yapabilmek için gelen kutunuzdaki linke tıklayın.
+                </p>
+                <a asp-action="Login" class="btn btn-outline-primary btn-sm mt-2">Giriş Sayfasına Dön</a>
+            }
+            else
+            {
+                <h4 class="text-primary mb-3">E-posta Doğrulaması Gerekli</h4>
+                <p><strong>@ViewBag.Email</strong> adresi için hesabınız oluşturuldu.</p>
+                <div class="alert alert-info small">
+                    <strong>Geliştirme Modu (SMTP Ayarsız):</strong><br />
+                    <a href="@ViewBag.ConfirmLink" class="btn btn-success btn-sm mt-2">E-postamı Şimdi Doğrula</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
