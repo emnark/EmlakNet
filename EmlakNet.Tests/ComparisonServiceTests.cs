@@ -173,4 +173,20 @@ public class ComparisonServiceTests
         Assert.Equal(64.1, sonuc.Items[1].PriceToPerformanceScore);
         Assert.Equal(2, sonuc.Best.Listing.Id);
     }
+
+    [Fact]
+    public void Compare_DonatiPuani_DonatiSayisinaGoreHesaplanir()
+    {
+        var ilanlar = new List<PropertyListing>
+        {
+            Ilan(1, 1_000_000m, 1_000_000m, 100, yas: 5, donatiSayisi: 0),
+            Ilan(2, 1_000_000m, 1_000_000m, 100, yas: 5, donatiSayisi: 4)
+        };
+
+        var sonuc = _service.Compare(ilanlar);
+
+        Assert.Equal(0.0, sonuc.Items.Single(x => x.Listing.Id == 1).AmenityScore);
+        Assert.Equal(100.0, sonuc.Items.Single(x => x.Listing.Id == 2).AmenityScore);
+        Assert.Equal(4, sonuc.Items.Single(x => x.Listing.Id == 2).AmenityCount);
+    }
 }
