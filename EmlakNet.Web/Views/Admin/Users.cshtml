@@ -1,0 +1,84 @@
+@model List<EmlakNet.Web.Controllers.UserRoleViewModel>
+@{
+    ViewData["Title"] = "Kullanıcı ve Rol Yönetimi";
+    var roles = ViewBag.AvailableRoles as string[] ?? new[] { "Admin", "Danisman", "Uye" };
+}
+
+<div class="mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="fw-bold mb-0">Kullanıcı ve Rol Yönetimi (Admin)</h3>
+            <small class="text-muted">Rol tabanlı yetkilendirme (RBAC) kontrol paneli</small>
+        </div>
+        <span class="badge bg-dark fs-6">Toplam @Model.Count Kullanıcı</span>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>E-posta</th>
+                        <th>Doğrulama</th>
+                        <th>Mevcut Rol</th>
+                        <th>Rol Değiştir</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        var badgeClass = u.CurrentRole switch
+                        {
+                            "Admin" => "bg-danger",
+                            "Danisman" => "bg-primary",
+                            _ => "bg-secondary"
+                        };
+                        <tr>
+                            <td class="fw-semibold">@u.FullName</td>
+                            <td>@u.Email</td>
+                            <td>
+                                @if (u.EmailConfirmed)
+                                {
+                                    <span class="badge bg-success">Doğrulandı</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Bekliyor</span>
+                                }
+                            </td>
+                            <td><span class="badge @badgeClass">@u.CurrentRole</span></td>
+                            <td>
+                                <form asp-action="UpdateRole" method="post" class="d-flex gap-2 align-items-center">
+                                    <input type="hidden" name="userId" value="@u.UserId" />
+                                    <select name="newRole" class="form-select form-select-sm" style="width: 140px;">
+                                        @foreach (var r in roles)
+                                        {
+                                            <option value="@r" selected="@(u.CurrentRole == r)">@r</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Kaydet</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
