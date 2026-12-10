@@ -1,0 +1,52 @@
+﻿@model EmlakNet.Web.Models.ValuationRecord
+@{
+    ViewData["Title"] = "Değerleme Sonucu";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Konut Değerleme Raporu</h4>
+                    <span class="badge bg-light text-dark">LightGBM ML.NET Modeli</span>
+                </div>
+                <div class="card-body p-4">
+                    <h5 class="text-muted mb-1">@Model.City / @Model.District</h5>
+                    <p class="mb-4">@Model.RoomCount • Brüt @Model.GrossSqm m² (Net @Model.NetSqm m²) • Bina Yaşı: @Model.BuildingAge • @Model.HeatingType</p>
+
+                    <div class="row text-center g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded">
+                                <div class="small text-muted">Alt Sınır Tahmini</div>
+                                <div class="h5 fw-bold text-secondary mb-0">@Model.MinEstimate.ToString("N0") ₺</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-primary bg-opacity-10 border border-primary rounded">
+                                <div class="small text-primary fw-semibold">Adil Piyasa Değeri</div>
+                                <div class="h4 fw-bold text-primary mb-0">@Model.PredictedSalePrice.ToString("N0") ₺</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded">
+                                <div class="small text-muted">Üst Sınır Tahmini</div>
+                                <div class="h5 fw-bold text-secondary mb-0">@Model.MaxEstimate.ToString("N0") ₺</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info d-flex justify-content-between align-items-center">
+                        <span>Tahmini Aylık Kira Getirisi:</span>
+                        <strong class="fs-5">@Model.EstimatedMonthlyRent.ToString("N0") ₺ / ay</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="Index" class="btn btn-outline-primary">Yeni Değerleme Yap</a>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Ana Sayfaya Dön</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
