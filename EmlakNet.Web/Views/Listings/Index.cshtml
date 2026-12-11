@@ -1,0 +1,200 @@
+@model EmlakNet.Web.ViewModels.ListingIndexViewModel
+@using EmlakNet.Web.ViewModels
+@using System.Globalization
+@{
+    ViewData["Title"] = "İlanlar";
+    var f = Model.Filter;
+    var start = Math.Max(1, Model.Page - 2);
+    var end = Math.Min(Model.TotalPages, Model.Page + 2);
+}
+<link rel="stylesheet" href="~/css/listings.css" asp-append-version="true" />
+
+@functions {
+    // Sayfalama linklerinde mevcut filtreleri koru
+    static Dictionary<string, string> PageRoute(ListingFilterViewModel f, int page)
+    {
+        var d = new Dictionary<string, string>();
+        void Add(string key, object? value)
+        {
+            var text = Convert.ToString(value, CultureInfo.InvariantCulture);
+            if (!string.IsNullOrWhiteSpace(text)) d[key] = text;
+        }
+        Add("Keyword", f.Keyword);
+        Add("ListingType", f.ListingType);
+        Add("City", f.City);
+        Add("District", f.District);
+        Add("RoomCount", f.RoomCount);
+        Add("HeatingType", f.HeatingType);
+        Add("MinPrice", f.MinPrice);
+        Add("MaxPrice", f.MaxPrice);
+        Add("MinSqm", f.MinSqm);
+        Add("MaxSqm", f.MaxSqm);
+        Add("SortBy", f.SortBy);
+        d["Page"] = page.ToString(CultureInfo.InvariantCulture);
+        return d;
+    }
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">İlanlar</h2>
+    <a asp-action="Create" class="btn btn-primary">+ İlan Ver</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="row g-4">
+    <!-- Filtre paneli -->
+    <div class="col-lg-3">
+        <form id="filterForm" method="get" asp-action="Index" class="card card-body shadow-sm">
+            <h6 class="mb-3">Filtreler</h6>
+
+            <div class="mb-2">
+                <label class="form-label small">Anahtar kelime</label>
+                <input type="text" name="Keyword" value="@f.Keyword" class="form-control form-control-sm"
+                       placeholder="Başlık, şehir, ilçe, mahalle" />
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small">İlan Tipi</label>
+                <select name="ListingType" class="form-select form-select-sm">
+                    <option value="">Tümü</option>
+                    @foreach (var t in ListingOptions.ListingTypes)
+                    {
+                        <option value="@t" selected="@(f.ListingType == t)">@t</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small">Şehir</label>
+                <select name="City" class="form-select form-select-sm" data-city-select>
+                    <option value="">Tüm şehirler</option>
+                    @foreach (var c in Model.Cities)
+                    {
+                        <option value="@c" selected="@(f.City == c)">@c</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small">İlçe</label>
+                <select name="District" class="form-select form-select-sm" data-district-select
+                        data-selected="@f.District" data-placeholder="Tüm ilçeler">
+                    <option value="">Tüm ilçeler</option>
+                </select>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small">Oda Sayısı</label>
+                <select name="RoomCount" class="form-select form-select-sm">
+                    <option value="">Tümü</option>
+                    @foreach (var r in ListingOptions.RoomCounts)
+                    {
+                        <option value="@r" selected="@(f.RoomCount == r)">@r</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small">Isıtma Tipi</label>
+                <select name="HeatingType" class="form-select form-select-sm">
+                    <option value="">Tümü</option>
+                    @foreach (var h in ListingOptions.HeatingTypes)
+                    {
+                        <option value="@h" selected="@(f.HeatingType == h)">@h</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small">Fiyat (TL)</label>
+                <div class="input-group input-group-sm">
+                    <input type="number" step="any" min="0" name="MinPrice" value="@f.MinPrice" class="form-control" placeholder="En az" />
+                    <input type="number" step="any" min="0" name="MaxPrice" value="@f.MaxPrice" class="form-control" placeholder="En çok" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small">Net m²</label>
+                <div class="input-group input-group-sm">
+                    <input type="number" min="0" name="MinSqm" value="@f.MinSqm" class="form-control" placeholder="En az" />
+                    <input type="number" min="0" name="MaxSqm" value="@f.MaxSqm" class="form-control" placeholder="En çok" />
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-sm">Filtrele</button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Temizle</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sonuçlar -->
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div><strong>@Model.TotalCount</strong> ilan bulundu</div>
+            <div class="d-flex align-items-center gap-2">
+                <label class="small text-muted mb-0" for="sortBy">Sırala:</label>
+                <select id="sortBy" name="SortBy" form="filterForm" class="form-select form-select-sm w-auto"
+                        onchange="this.form.submit()">
+                    @foreach (var (key, label) in ListingOptions.SortOptions)
+                    {
+                        <option value="@key" selected="@(f.SortBy == key)">@label</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body p-2">
+                <div id="listings-map" data-use-location-query="true"></div>
+                <div id="map-status" class="small text-muted mt-1"></div>
+            </div>
+        </div>
+
+        @if (!Model.Listings.Any())
+        {
+            <div class="alert alert-info">Bu kriterlere uygun ilan bulunamadı. Filtreleri değiştirmeyi deneyin.</div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+                @foreach (var listing in Model.Listings)
+                {
+                    <div class="col">
+                        <partial name="_ListingCard" model="listing" />
+                    </div>
+                }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-4" aria-label="Sayfalama">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
+                            <a class="page-link" asp-action="Index" asp-all-route-data="PageRoute(f, Model.Page - 1)">Önceki</a>
+                        </li>
+                        @for (var p = start; p <= end; p++)
+                        {
+                            <li class="page-item @(p == Model.Page ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-all-route-data="PageRoute(f, p)">@p</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.HasNext ? "" : "disabled")">
+                            <a class="page-link" asp-action="Index" asp-all-route-data="PageRoute(f, Model.Page + 1)">Sonraki</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>window.CITY_DISTRICTS = @Html.Raw((string)ViewBag.CityDistrictsJson);</script>
+    <script src="~/js/listing-filters.js" asp-append-version="true"></script>
+    <script src="~/js/listings-map.js" asp-append-version="true"></script>
+}

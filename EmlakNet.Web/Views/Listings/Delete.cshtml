@@ -1,0 +1,21 @@
+@using System.Globalization
+@model EmlakNet.Web.Models.PropertyListing
+@{
+    ViewData["Title"] = "İlanı Sil";
+}
+
+<h2 class="mb-3 text-danger">İlanı Sil</h2>
+<p>Bu ilanı kalıcı olarak silmek istediğinize emin misiniz?</p>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5>@Model.Title</h5>
+        <div class="text-muted">@Model.City / @Model.District · @Model.RoomCount · @Model.NetSqm m²</div>
+        <div class="fw-bold mt-1">@Model.Price.ToString("N0", new CultureInfo("tr-TR")) TL</div>
+    </div>
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+</form>

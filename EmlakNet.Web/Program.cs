@@ -1,16 +1,19 @@
+using System.Globalization;
 using EmlakNet.Web.Services;
 using EmlakNet.Web.Data;
 using EmlakNet.Web.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. EF Core Code-First (MS SQL Server LocalDB)
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 2. ASP.NET Core Identity (Rol Tabanlý Üyelik)
+// 2. ASP.NET Core Identity (Rol Tabanlï¿½ ï¿½yelik)
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = true;
@@ -32,10 +35,16 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+builder.Services.AddSingleton<CityDataService>();
+builder.Services.AddScoped<IValuationService, FakeValuationService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 await DbInitializer.InitializeAsync(app.Services);
+if (app.Environment.IsDevelopment())
+{
+    await DemoListingSeeder.SeedAsync(app.Services);
+}
 
 if (!app.Environment.IsDevelopment())
 {
@@ -48,8 +57,8 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseAuthentication(); // Giriþ kontrolü (Authorization'dan ÖNCE olmalý!)
-app.UseAuthorization();  // Rol/yetki kontrolü
+app.UseAuthentication(); // Giriï¿½ kontrolï¿½ (Authorization'dan ï¿½NCE olmalï¿½!)
+app.UseAuthorization();  // Rol/yetki kontrolï¿½
 
 app.MapControllerRoute(
     name: "default",

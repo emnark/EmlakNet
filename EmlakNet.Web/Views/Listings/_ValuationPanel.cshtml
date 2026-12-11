@@ -1,0 +1,20 @@
+@* Canlı ML fiyat önerisi paneli (live-valuation.js doldurur) *@
+<div id="valuation-panel" class="card shadow-sm sticky-top" style="top: 1rem"
+     data-url="/api/valuation/predict" data-fallback-url="/api/listings/estimate">
+    <div class="card-body">
+        <h6 class="mb-1">Canlı ML Fiyat Önerisi</h6>
+        <div class="small text-muted mb-3">Alanları doldurdukça öneri güncellenir.</div>
+
+        <div id="val-status" class="text-muted small">Şehir, ilçe, brüt ve net m² girin; öneri burada görünecek.</div>
+
+        <div id="val-result" class="d-none">
+            <div class="small text-muted" id="val-label"></div>
+            <div class="fs-4 fw-bold" id="val-price"></div>
+            <div class="small text-muted" id="val-range"></div>
+            <hr class="my-2" />
+            <div class="small"><span class="text-muted">Net m² değeri:</span> <span id="val-sqm"></span></div>
+            <div class="small" id="val-rent-row"><span class="text-muted">Tahmini aylık kira:</span> <span id="val-rent"></span></div>
+            <div id="val-compare" class="alert py-2 px-3 small mt-3 mb-0 d-none"></div>
+        </div>
+    </div>
+</div>
