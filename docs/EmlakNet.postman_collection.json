@@ -1,0 +1,291 @@
+{
+  "info": {
+    "_postman_id": "7b7406db-fd01-4bfb-927a-a11d0b130f26",
+    "name": "EmlakNet API Testleri",
+    "description": "EmlakNet REST API uç noktaları için durum kodu (HTTP 200) ve JSON şema testleri (Aşama 4).\nSitenin adresi, koleksiyonun baseUrl değişkenindedir.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET /api/cities - 81 il ve ilçeleri",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 dönüyor\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"JSON şeması: 81 il, her birinde ad, koordinat ve ilçeler\", function () {",
+              "    pm.response.to.have.jsonSchema({",
+              "        type: \"array\", minItems: 81, maxItems: 81,",
+              "        items: {",
+              "            type: \"object\",",
+              "            required: [\"plate\", \"name\", \"lat\", \"lng\", \"districts\"],",
+              "            properties: {",
+              "                name: { type: \"string\" },",
+              "                lat: { type: \"number\" },",
+              "                lng: { type: \"number\" },",
+              "                districts: { type: \"array\", items: { type: \"string\" } }",
+              "            }",
+              "        }",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cities",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cities"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/listings - Ankara filtresi",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 dönüyor\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"JSON şeması: sayfalı ilan listesi\", function () {",
+              "    pm.response.to.have.jsonSchema({",
+              "        type: \"object\",",
+              "        required: [\"totalCount\", \"page\", \"pageSize\", \"totalPages\", \"items\"],",
+              "        properties: {",
+              "            totalCount: { type: \"integer\" },",
+              "            items: {",
+              "                type: \"array\",",
+              "                items: {",
+              "                    type: \"object\",",
+              "                    required: [\"id\", \"title\", \"listingType\", \"city\", \"district\", \"price\", \"latitude\", \"longitude\"],",
+              "                    properties: {",
+              "                        id: { type: \"integer\" },",
+              "                        title: { type: \"string\" },",
+              "                        price: { type: \"number\" },",
+              "                        latitude: { type: \"number\" },",
+              "                        longitude: { type: \"number\" }",
+              "                    }",
+              "                }",
+              "            }",
+              "        }",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Filtre: gelen ilanların hepsi Ankara\", function () {",
+              "    const items = pm.response.json().items;",
+              "    pm.expect(items.length).to.be.above(0);",
+              "    items.forEach(function (i) { pm.expect(i.city).to.eql(\"Ankara\"); });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/listings?City=Ankara",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "listings"
+          ],
+          "query": [
+            {
+              "key": "City",
+              "value": "Ankara"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/valuation/metrics - model doğruluğu (R², RMSE)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 dönüyor\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"JSON şeması: metrik nesnesi\", function () {",
+              "    pm.response.to.have.jsonSchema({ type: \"object\" });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/valuation/metrics",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "valuation",
+            "metrics"
+          ]
+        },
+        "description": "Aşama 2 (Nihan). Uç nokta eklenene kadar bu istek 404 döner."
+      }
+    },
+    {
+      "name": "POST /api/valuation/predict - anlık fiyat tahmini",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 dönüyor\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"JSON şeması: tahmin ve güven aralığı\", function () {",
+              "    pm.response.to.have.jsonSchema({",
+              "        type: \"object\",",
+              "        required: [\"estimatedFairPrice\", \"minEstimate\", \"maxEstimate\", \"estimatedMonthlyRent\"],",
+              "        properties: {",
+              "            estimatedFairPrice: { type: \"number\" },",
+              "            minEstimate: { type: \"number\" },",
+              "            maxEstimate: { type: \"number\" },",
+              "            estimatedMonthlyRent: { type: \"number\" }",
+              "        }",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Kural: alt tahmin < tahmin < üst tahmin\", function () {",
+              "    const r = pm.response.json();",
+              "    pm.expect(r.minEstimate).to.be.below(r.estimatedFairPrice);",
+              "    pm.expect(r.estimatedFairPrice).to.be.below(r.maxEstimate);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"city\": \"Ankara\",\n  \"district\": \"Çankaya\",\n  \"grossSqm\": 125,\n  \"netSqm\": 110,\n  \"roomCount\": \"3+1\",\n  \"buildingAge\": 10,\n  \"floorNumber\": 3,\n  \"totalFloors\": 8,\n  \"heatingType\": \"Kombi (Doğalgaz)\",\n  \"bathroomCount\": 1,\n  \"hasBalcony\": true,\n  \"hasElevator\": true,\n  \"hasParking\": false,\n  \"inComplex\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/valuation/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "valuation",
+            "predict"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/analytics/regional - bölgesel istatistik",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 dönüyor\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"JSON şeması: ilçe istatistikleri ve değerleme özeti\", function () {",
+              "    pm.response.to.have.jsonSchema({",
+              "        type: \"object\",",
+              "        required: [\"listingType\", \"regions\", \"valuations\"],",
+              "        properties: {",
+              "            listingType: { type: \"string\" },",
+              "            regions: {",
+              "                type: \"array\",",
+              "                items: {",
+              "                    type: \"object\",",
+              "                    required: [\"city\", \"district\", \"listingCount\", \"averagePrice\", \"averagePricePerSqm\", \"opportunityCount\", \"opportunityRatePercent\"],",
+              "                    properties: {",
+              "                        listingCount: { type: \"integer\" },",
+              "                        averagePrice: { type: \"number\" },",
+              "                        opportunityRatePercent: { type: \"number\", minimum: 0, maximum: 100 }",
+              "                    }",
+              "                }",
+              "            },",
+              "            valuations: {",
+              "                type: \"object\",",
+              "                required: [\"totalCount\", \"averagePredictedSalePrice\", \"recent\"],",
+              "                properties: { recent: { type: \"array\" } }",
+              "            }",
+              "        }",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Varsayılan ilan tipi Satılık\", function () {",
+              "    pm.expect(pm.response.json().listingType).to.eql(\"Satılık\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/analytics/regional",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "analytics",
+            "regional"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5118",
+      "type": "string"
+    }
+  ]
+}
