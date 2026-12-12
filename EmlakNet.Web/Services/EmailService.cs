@@ -3,6 +3,7 @@ using System.Net.Mail;
 
 namespace EmlakNet.Web.Services;
 
+
 public interface IEmailService
 {
     bool IsConfigured { get; }

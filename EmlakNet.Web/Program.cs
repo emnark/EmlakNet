@@ -3,12 +3,15 @@ using EmlakNet.Web.Data;
 using EmlakNet.Web.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.ML;
+var _ = typeof(Microsoft.ML.Trainers.LightGbm.LightGbmRegressionTrainer);
 
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. EF Core Code-First (MS SQL Server LocalDB)
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 
 // 2. ASP.NET Core Identity (Rol Tabanlý Üyelik)
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -32,6 +35,11 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+var mlModelPath = Path.Combine(builder.Environment.ContentRootPath, "MLModels", "housing_price_model.zip");
+builder.Services.AddPredictionEnginePool<HousingModelInput, HousingModelOutput>()
+    .FromFile(modelName: "HousingPriceModel", filePath: mlModelPath, watchForChanges: true);
+
+builder.Services.AddScoped<IValuationService, MlValuationService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
