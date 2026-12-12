@@ -45,6 +45,7 @@ builder.Services.AddPredictionEnginePool<HousingModelInput, HousingModelOutput>(
 builder.Services.AddScoped<IValuationService, MlValuationService>();
 builder.Services.AddSingleton<CityDataService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddScoped<IComparisonService, ComparisonService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
