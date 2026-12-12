@@ -1,0 +1,92 @@
+@using System.Globalization
+@model EmlakNet.Web.Models.PropertyListing
+@{
+    ViewData["Title"] = Model.Title;
+    var tr = new CultureInfo("tr-TR");
+    var suffix = Model.ListingType == "Kiralık" ? " TL/ay" : " TL";
+    var canManage = ViewBag.CanManage == true;
+}
+<link rel="stylesheet" href="~/css/listings.css" asp-append-version="true" />
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="img-fluid rounded mb-3" alt="@Model.Title" />
+        }
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-primary">@Model.ListingType</span>
+            <partial name="_DealBadge" model="Model" />
+            @if (!Model.IsActive)
+            {
+                <span class="badge bg-warning text-dark">Yayında değil</span>
+            }
+        </div>
+        <h2>@Model.Title</h2>
+        <p class="text-muted">@Model.City / @Model.District@(string.IsNullOrWhiteSpace(Model.Neighborhood) ? "" : " · " + Model.Neighborhood)</p>
+        <p style="white-space: pre-line">@Model.Description</p>
+
+        <h5 class="mt-4">Özellikler</h5>
+        <table class="table table-sm">
+            <tbody>
+                <tr><th style="width:40%">Oda Sayısı</th><td>@Model.RoomCount</td></tr>
+                <tr><th>Brüt / Net m²</th><td>@Model.GrossSqm / @Model.NetSqm</td></tr>
+                <tr><th>Bina Yaşı</th><td>@Model.BuildingAge</td></tr>
+                <tr><th>Kat</th><td>@Model.FloorNumber / @Model.TotalFloors</td></tr>
+                <tr><th>Isıtma</th><td>@Model.HeatingType</td></tr>
+                <tr><th>Banyo Sayısı</th><td>@Model.BathroomCount</td></tr>
+                <tr><th>Balkon</th><td>@(Model.HasBalcony ? "Var" : "Yok")</td></tr>
+                <tr><th>Asansör</th><td>@(Model.HasElevator ? "Var" : "Yok")</td></tr>
+                <tr><th>Otopark</th><td>@(Model.HasParking ? "Var" : "Yok")</td></tr>
+                <tr><th>Site İçerisinde</th><td>@(Model.InComplex ? "Evet" : "Hayır")</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="fs-3 fw-bold">@(Model.Price.ToString("N0", tr) + suffix)</div>
+                @if (Model.EstimatedFairPrice > 0)
+                {
+                    <hr />
+                    <div class="small text-muted">ML Adil Değer</div>
+                    <div class="fw-semibold">@(Model.EstimatedFairPrice.ToString("N0", tr) + suffix)</div>
+                    <div class="small text-muted mt-1">
+                        Aralık: @Model.EstimatedMinPrice.ToString("N0", tr) – @Model.EstimatedMaxPrice.ToString("N0", tr) TL
+                    </div>
+                }
+                <hr />
+                <div class="small text-muted">İlan Sahibi</div>
+                <div>@(Model.User?.FullName ?? "—")</div>
+                <div class="small text-muted mt-2">Yayın tarihi: @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</div>
+            </div>
+        </div>
+
+        @if (canManage)
+        {
+            <div class="d-flex gap-2 mb-3">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary w-50">Düzenle</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger w-50">Sil</a>
+            </div>
+        }
+
+        <div id="detail-map"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const map = L.map('detail-map').setView([@Model.Latitude, @Model.Longitude], 15);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+        L.marker([@Model.Latitude, @Model.Longitude]).addTo(map);
+    </script>
+}

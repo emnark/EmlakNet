@@ -1,0 +1,50 @@
+.listing-card-img {
+    height: 180px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.listing-card-noimg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e9ecef;
+    color: #6c757d;
+    font-size: .9rem;
+}
+
+.listing-card:hover {
+    transform: translateY(-2px);
+    transition: transform .15s ease;
+}
+
+#detail-map {
+    height: 320px;
+    border-radius: .5rem;
+}
+
+#listings-map {
+    height: 380px;
+    border-radius: .5rem;
+}
+
+#location-map {
+    height: 340px;
+    border-radius: .5rem;
+}
+
+.map-legend {
+    background: #fff;
+    padding: .4rem .6rem;
+    border-radius: .4rem;
+    font-size: .8rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+}
+
+.map-legend .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: .35rem;
+}

@@ -1,0 +1,35 @@
+@model List<EmlakNet.Web.Models.PropertyListing>
+@{
+    ViewData["Title"] = "İlanlarım";
+}
+<link rel="stylesheet" href="~/css/listings.css" asp-append-version="true" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">İlanlarım</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni İlan</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz ilanınız yok. İlk ilanınızı eklemek için "Yeni İlan" butonuna tıklayın.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        @foreach (var listing in Model)
+        {
+            <div class="col">
+                <partial name="_ListingCard" model="listing" />
+                <div class="d-flex gap-2 mt-2">
+                    <a asp-action="Edit" asp-route-id="@listing.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@listing.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </div>
+            </div>
+        }
+    </div>
+}
