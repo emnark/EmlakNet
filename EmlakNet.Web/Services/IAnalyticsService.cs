@@ -12,7 +12,7 @@ public interface IAnalyticsService
     Task<ValuationSummary> GetValuationSummaryAsync(int recentCount = 10);
 }
 
-/// <summary>Bir ilçenin istatistikleri.</summary>
+/// <summary>Bir ilçenin istatistikleri. Fırsat: fiyatı, yapay zeka değerinin en az %5 altında olan ilan.</summary>
 public record RegionStat(
     string City,
     string District,

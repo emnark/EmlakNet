@@ -56,7 +56,7 @@ public class ComparisonService : IComparisonService
     /// <summary>Net m² birim fiyatı; net m² veya fiyat geçersizse null.</summary>
     public static decimal? GetPricePerSqm(PropertyListing listing) =>
         listing.NetSqm > 0 && listing.Price > 0
-            ? Math.Round(listing.Price / listing.NetSqm, 2)
+            ? Math.Round(listing.Price / listing.NetSqm, 2, MidpointRounding.AwayFromZero)
             : null;
 
     private static void Validate(IReadOnlyCollection<PropertyListing> listings)
@@ -87,7 +87,7 @@ public class ComparisonService : IComparisonService
         if (listing.EstimatedFairPrice > 0 && listing.Price > 0)
         {
             var discount = (double)((listing.EstimatedFairPrice - listing.Price) / listing.EstimatedFairPrice);
-            deviationPercent = Math.Round(-discount * 100, 2);
+            deviationPercent = Math.Round(-discount * 100, 2, MidpointRounding.AwayFromZero);
             opportunity = Clamp(50 + discount * ComparisonWeights.OpportunitySlope);
         }
 
@@ -119,11 +119,11 @@ public class ComparisonService : IComparisonService
             PricePerSqm = pricePerSqm,
             FairValueDeviationPercent = deviationPercent,
             AmenityCount = amenityCount,
-            OpportunityScore = Math.Round(opportunity, 1),
-            UnitPriceScore = Math.Round(unitPriceScore, 1),
-            AgeScore = Math.Round(ageScore, 1),
+            OpportunityScore = Math.Round(opportunity, 1, MidpointRounding.AwayFromZero),
+            UnitPriceScore = Math.Round(unitPriceScore, 1, MidpointRounding.AwayFromZero),
+            AgeScore = Math.Round(ageScore, 1, MidpointRounding.AwayFromZero),
             AmenityScore = amenityScore,
-            PriceToPerformanceScore = Math.Round(total, 1)
+            PriceToPerformanceScore = Math.Round(total, 1, MidpointRounding.AwayFromZero)
         };
     }
 

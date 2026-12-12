@@ -189,4 +189,20 @@ public class ComparisonServiceTests
         Assert.Equal(100.0, sonuc.Items.Single(x => x.Listing.Id == 2).AmenityScore);
         Assert.Equal(4, sonuc.Items.Single(x => x.Listing.Id == 2).AmenityCount);
     }
+
+    [Fact]
+    public void Compare_TamOrtadakiSkor_YukariYuvarlanir()
+    {
+        // İlan 1: fırsat 100 (%20 ucuz), en ucuz m² (100), 40 yaş (0), 3 donatı (75)
+        // F/P = 40 + 15 + 0 + 11,25 = 66,25 → 66,3 (bankacı yuvarlaması 66,2 verirdi)
+        var ilanlar = new List<PropertyListing>
+        {
+            Ilan(1, 800_000m, 1_000_000m, 100, yas: 40, donatiSayisi: 3),
+            Ilan(2, 1_000_000m, 1_000_000m, 100, yas: 0)
+        };
+
+        var sonuc = _service.Compare(ilanlar);
+
+        Assert.Equal(66.3, sonuc.Items.Single(x => x.Listing.Id == 1).PriceToPerformanceScore);
+    }
 }

@@ -123,4 +123,20 @@ public class AnalyticsServiceTests
         Assert.Equal("Bornova", ozet.Recent[0].District);   // en yeni önce
         Assert.Equal("Keçiören", ozet.Recent[1].District);
     }
+
+    [Fact]
+    public async Task GetRegionalStats_YuzdeBestenAzUcuzIlanFirsatSayilmaz()
+    {
+        await using var db = YeniVeritabani();
+        db.PropertyListings.AddRange(
+            Ilan("Ankara", "Keçiören", 970_000m, 100, adilDeger: 1_000_000m),   // %3 ucuz → fırsat değil
+            Ilan("Ankara", "Keçiören", 950_000m, 100, adilDeger: 1_000_000m));  // tam %5 ucuz → fırsat
+        await db.SaveChangesAsync();
+        var service = new AnalyticsService(db);
+
+        var kecioren = Assert.Single(await service.GetRegionalStatsAsync());
+
+        Assert.Equal(1, kecioren.OpportunityCount);
+        Assert.Equal(50.0, kecioren.OpportunityRatePercent);
+    }
 }

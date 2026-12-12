@@ -9,6 +9,9 @@ namespace EmlakNet.Web.Services;
 /// </summary>
 public class AnalyticsService : IAnalyticsService
 {
+    // Fırsat: fiyatı, yapay zeka değerinin en az %5 altında (ilan kartlarındaki "Fırsat" rozetiyle aynı kural)
+    private static readonly decimal OpportunityFactor = 1m - ListingDealHelper.Threshold / 100m;
+
     private readonly ApplicationDbContext _db;
 
     public AnalyticsService(ApplicationDbContext db)
@@ -35,7 +38,7 @@ public class AnalyticsService : IAnalyticsService
                 AveragePrice = g.Average(l => l.Price),
                 AveragePricePerSqm = g.Average(l => l.Price / l.NetSqm),
                 ValuedCount = g.Sum(l => l.EstimatedFairPrice > 0 ? 1 : 0),
-                OpportunityCount = g.Sum(l => l.EstimatedFairPrice > 0 && l.Price < l.EstimatedFairPrice ? 1 : 0)
+                OpportunityCount = g.Sum(l => l.EstimatedFairPrice > 0 && l.Price <= l.EstimatedFairPrice * OpportunityFactor ? 1 : 0)
             })
             .ToListAsync();
 
@@ -44,10 +47,10 @@ public class AnalyticsService : IAnalyticsService
                 r.City,
                 r.District,
                 r.Count,
-                Math.Round(r.AveragePrice, 0),
-                Math.Round(r.AveragePricePerSqm, 0),
+                Math.Round(r.AveragePrice, 0, MidpointRounding.AwayFromZero),
+                Math.Round(r.AveragePricePerSqm, 0, MidpointRounding.AwayFromZero),
                 r.OpportunityCount,
-                r.ValuedCount == 0 ? 0 : Math.Round(100.0 * r.OpportunityCount / r.ValuedCount, 1)))
+                r.ValuedCount == 0 ? 0 : Math.Round(100.0 * r.OpportunityCount / r.ValuedCount, 1, MidpointRounding.AwayFromZero)))
             .OrderByDescending(r => r.ListingCount)
             .ThenBy(r => r.City)
             .ThenBy(r => r.District)
@@ -67,6 +70,6 @@ public class AnalyticsService : IAnalyticsService
             .Select(r => new RecentValuation(r.City, r.District, r.NetSqm, r.RoomCount, r.PredictedSalePrice, r.CreatedAt))
             .ToListAsync();
 
-        return new ValuationSummary(total, Math.Round(average, 0), recent);
+        return new ValuationSummary(total, Math.Round(average, 0, MidpointRounding.AwayFromZero), recent);
     }
 }

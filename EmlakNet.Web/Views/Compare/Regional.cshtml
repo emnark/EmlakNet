@@ -61,7 +61,7 @@
     <div class="col-md-4">
         <div class="card text-center h-100">
             <div class="card-body">
-                <div class="text-muted small">Değerinin altındaki (fırsat) ilan</div>
+                <div class="text-muted small">Fırsat ilan (değerinin en az %@EmlakNet.Web.Services.ListingDealHelper.Threshold.ToString("0") altında)</div>
                 <div class="fs-3 fw-bold text-success">@Model.Regions.Sum(r => r.OpportunityCount)</div>
             </div>
         </div>
@@ -113,6 +113,10 @@ else
                 }
             </tbody>
         </table>
+        <div class="small text-muted">
+            Fırsat oranı: yapay zekanın biçtiği değerin en az %@EmlakNet.Web.Services.ListingDealHelper.Threshold.ToString("0") altında
+            fiyatlanan ilanların, değeri biçilmiş ilanlara oranı (ilan kartlarındaki "Fırsat" rozetiyle aynı kural).
+        </div>
     </div>
 }
 
