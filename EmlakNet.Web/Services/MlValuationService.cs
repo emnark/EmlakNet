@@ -1,4 +1,5 @@
-﻿using EmlakNet.Web.Models;
+﻿// ML.NET LightGBM tabanlı konut fiyat tahmini servisi (Aşama 2 - Nihan Baş)
+using EmlakNet.Web.Models;
 using Microsoft.Extensions.ML;
 using Microsoft.ML.Data;
 
