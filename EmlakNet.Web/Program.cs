@@ -37,7 +37,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
-// 3. Uygulama ve ML.NET Servisleri
+// 3. Uygulama, ML.NET, Harita, Karşılaştırma ve Analiz Servisleri
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddSingleton<CityDataService>();
 
@@ -46,6 +46,8 @@ builder.Services.AddPredictionEnginePool<HousingModelInput, HousingModelOutput>(
     .FromFile(modelName: "HousingPriceModel", filePath: mlModelPath, watchForChanges: true);
 
 builder.Services.AddScoped<IValuationService, MlValuationService>();
+builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddScoped<IComparisonService, ComparisonService>();
 
 builder.Services.AddControllersWithViews();
 

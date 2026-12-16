@@ -1,0 +1,229 @@
+@using System.Globalization
+@using EmlakNet.Web.Services
+@model EmlakNet.Web.ViewModels.CompareIndexViewModel
+@{
+    ViewData["Title"] = "İlan Karşılaştırma";
+    var tr = new CultureInfo("tr-TR");
+    var result = Model.Result;
+    var isRent = result?.ListingType == "Kiralık";
+    var suffix = isRent ? " TL/ay" : " TL";
+    var sqmSuffix = isRent ? " TL/m² (aylık)" : " TL/m²";
+    var no = 0;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">İlan Karşılaştırma</h2>
+    @if (result != null)
+    {
+        <a asp-controller="Listings" asp-action="Index" class="btn btn-outline-secondary btn-sm" data-compare-clear>Listeyi temizle</a>
+    }
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert @(result == null ? "alert-warning" : "alert-info")">@Model.Message</div>
+}
+
+@if (result == null)
+{
+    <a asp-controller="Listings" asp-action="Index" class="btn btn-primary">İlanlara git</a>
+}
+else
+{
+    <p class="text-muted small">
+        F/P skoru (0–100) =
+        %@((ComparisonWeights.Opportunity * 100).ToString("0")) fırsat +
+        %@((ComparisonWeights.UnitPrice * 100).ToString("0")) m² avantajı +
+        %@((ComparisonWeights.Age * 100).ToString("0")) bina yaşı +
+        %@((ComparisonWeights.Amenity * 100).ToString("0")) donatı
+    </p>
+
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 170px;"></th>
+                    @foreach (var item in result.Items)
+                    {
+                        no++;
+                        <th class="@(item.IsBestPriceToPerformance ? "table-success" : "")">
+                            @if (item.IsBestPriceToPerformance)
+                            {
+                                <div><span class="badge bg-success mb-1">⭐ En İyi Fiyat/Performans</span></div>
+                            }
+                            <span class="badge bg-secondary me-1">@no</span>
+                            <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Listing.Id">@item.Listing.Title</a>
+                            <div class="small text-muted fw-normal">@item.Listing.City / @item.Listing.District</div>
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th class="text-start">Fiyat</th>
+                    @foreach (var item in result.Items)
+                    {
+                        <td class="fw-bold">@(item.Listing.Price.ToString("N0", tr) + suffix)</td>
+                    }
+                </tr>
+                <tr>
+                    <th class="text-start">Oda · Net m²</th>
+                    @foreach (var item in result.Items)
+                    {
+                        <td>@item.Listing.RoomCount · @item.Listing.NetSqm m²</td>
+                    }
+                </tr>
+                <tr>
+                    <th class="text-start">m² birim fiyatı</th>
+                    @foreach (var item in result.Items)
+                    {
+                        <td>
+                            @(item.PricePerSqm.HasValue ? item.PricePerSqm.Value.ToString("N0", tr) + sqmSuffix : "—")
+                            @if (item.HasLowestPricePerSqm)
+                            {
+                                <div class="mt-1"><span class="badge bg-info text-dark">En düşük m² fiyatı</span></div>
+                            }
+                        </td>
+                    }
+                </tr>
+                <tr>
+                    <th class="text-start">Yapay zeka değeri</th>
+                    @foreach (var item in result.Items)
+                    {
+                        <td>
+                            @(item.Listing.EstimatedFairPrice > 0 ? item.Listing.EstimatedFairPrice.ToString("N0", tr) + suffix : "—")
+                            <div><partial name="~/Views/Listings/_DealBadge.cshtml" model="item.Listing" /></div>
+                        </td>
+                    }
+                </tr>
+                <tr>
+                    <th class="text-start">Değerine göre</th>
+                    @foreach (var item in result.Items)
+                    {
+                        var dev = item.FairValueDeviationPercent;
+                        if (dev == null)
+                        {
+                            <td class="text-muted">—</td>
+                        }
+                        else if (dev < 0)
+                        {
+                            <td class="text-success">@("%" + Math.Abs(dev.Value).ToString("0.#", tr)) ucuz</td>
+                        }
+                        else if (dev > 0)
+                        {
+                            <td class="text-danger">@("%" + dev.Value.ToString("0.#", tr)) pahalı</td>
+                        }
+                        else
+                        {
+                            <td>Tam değerinde</td>
+                        }
+                    }
+                </tr>
+                <tr>
+                    <th class="text-start">Bina yaşı</th>
+                    @foreach (var item in result.Items)
+                    {
+                        <td>@item.Listing.BuildingAge yıl</td>
+                    }
+                </tr>
+                <tr>
+                    <th class="text-start">Donatılar</th>
+                    @foreach (var item in result.Items)
+                    {
+                        <td class="small">@Amenities(item.Listing)</td>
+                    }
+                </tr>
+                <tr>
+                    <th class="text-start">Alt puanlar <span class="small text-muted fw-normal">(0–100)</span></th>
+                    @foreach (var item in result.Items)
+                    {
+                        <td class="small">
+                            Fırsat: @item.OpportunityScore.ToString("0.#", tr)<br />
+                            m²: @item.UnitPriceScore.ToString("0.#", tr)<br />
+                            Yaş: @item.AgeScore.ToString("0.#", tr)<br />
+                            Donatı: @item.AmenityScore.ToString("0.#", tr)
+                        </td>
+                    }
+                </tr>
+                <tr class="table-light">
+                    <th class="text-start">F/P skoru</th>
+                    @foreach (var item in result.Items)
+                    {
+                        <td class="fs-5 fw-bold">@item.PriceToPerformanceScore.ToString("0.0", tr)</td>
+                    }
+                </tr>
+                <tr>
+                    <th></th>
+                    @foreach (var item in result.Items)
+                    {
+                        <td>
+                            <button type="button" class="btn btn-link btn-sm text-danger" data-compare-remove="@item.Listing.Id">Listeden çıkar</button>
+                        </td>
+                    }
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h5>Konumlar</h5>
+    <div id="compare-map" class="mb-3" style="height: 360px; border-radius: .5rem;"></div>
+}
+
+@section Scripts {
+    @if (result != null)
+    {
+        var points = result.Items.Select(i => new
+        {
+            title = i.Listing.Title,
+            lat = i.Listing.Latitude,
+            lng = i.Listing.Longitude,
+            price = i.Listing.Price.ToString("N0", tr) + suffix,
+            best = i.IsBestPriceToPerformance,
+            url = Url.Action("Details", "Listings", new { id = i.Listing.Id })
+        });
+        <script>
+            (function () {
+                var el = document.getElementById('compare-map');
+                if (!el || typeof L === 'undefined') return;
+
+                var points = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(points));
+                var map = L.map(el);
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(map);
+
+                var bounds = [];
+                points.forEach(function (p, i) {
+                    // Popup DOM ile kuruluyor: ilan başlığı HTML olarak yorumlanmaz (XSS koruması)
+                    var box = document.createElement('div');
+                    var link = document.createElement('a');
+                    link.href = p.url;
+                    link.className = 'fw-semibold d-block';
+                    link.textContent = (i + 1) + '. ' + p.title;
+                    box.appendChild(link);
+                    var info = document.createElement('div');
+                    info.textContent = p.price + (p.best ? ' · ⭐ En İyi F/P' : '');
+                    box.appendChild(info);
+
+                    L.marker([p.lat, p.lng]).addTo(map).bindPopup(box);
+                    bounds.push([p.lat, p.lng]);
+                });
+
+                map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+            })();
+        </script>
+    }
+}
+
+@functions {
+    private static string Amenities(PropertyListing l)
+    {
+        var list = new List<string>();
+        if (l.HasBalcony) list.Add("Balkon");
+        if (l.HasElevator) list.Add("Asansör");
+        if (l.HasParking) list.Add("Otopark");
+        if (l.InComplex) list.Add("Site içi");
+        return list.Count == 0 ? "—" : string.Join(", ", list);
+    }
+}

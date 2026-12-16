@@ -29,5 +29,6 @@
     <div class="card-footer bg-white border-0">
         <a asp-controller="Listings" asp-action="Details" asp-route-id="@Model.Id"
            class="btn btn-outline-primary btn-sm w-100">Detaylar</a>
+        <partial name="~/Views/Compare/_CompareButton.cshtml" model="Model" />
     </div>
 </div>
