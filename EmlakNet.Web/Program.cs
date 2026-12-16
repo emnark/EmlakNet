@@ -1,19 +1,22 @@
-using EmlakNet.Web.Services;
+using System.Globalization;
 using EmlakNet.Web.Data;
 using EmlakNet.Web.Models;
+using EmlakNet.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.ML;
+
 var _ = typeof(Microsoft.ML.Trainers.LightGbm.LightGbmRegressionTrainer);
 
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. EF Core Code-First (MS SQL Server LocalDB)
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-
-// 2. ASP.NET Core Identity (Rol Tabanlý Üyelik)
+// 2. ASP.NET Core Identity (Rol TabanlÄ± Ãœyelik)
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = true;
@@ -34,16 +37,25 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+// 3. Uygulama ve ML.NET Servisleri
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+builder.Services.AddSingleton<CityDataService>();
+
 var mlModelPath = Path.Combine(builder.Environment.ContentRootPath, "MLModels", "housing_price_model.zip");
 builder.Services.AddPredictionEnginePool<HousingModelInput, HousingModelOutput>()
     .FromFile(modelName: "HousingPriceModel", filePath: mlModelPath, watchForChanges: true);
 
 builder.Services.AddScoped<IValuationService, MlValuationService>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
 await DbInitializer.InitializeAsync(app.Services);
+if (app.Environment.IsDevelopment())
+{
+    await DemoListingSeeder.SeedAsync(app.Services);
+}
 
 if (!app.Environment.IsDevelopment())
 {
@@ -56,8 +68,8 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseAuthentication(); // Giriþ kontrolü (Authorization'dan ÖNCE olmalý!)
-app.UseAuthorization();  // Rol/yetki kontrolü
+app.UseAuthentication(); // GiriÅŸ kontrolÃ¼ (Authorization'dan Ã–NCE olmalÄ±!)
+app.UseAuthorization();  // Rol/yetki kontrolÃ¼
 
 app.MapControllerRoute(
     name: "default",

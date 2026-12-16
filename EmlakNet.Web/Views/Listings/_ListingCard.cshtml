@@ -1,0 +1,33 @@
+@using System.Globalization
+@model EmlakNet.Web.Models.PropertyListing
+@{
+    var tr = new CultureInfo("tr-TR");
+    var suffix = Model.ListingType == "Kiralık" ? " TL/ay" : " TL";
+}
+
+<div class="card h-100 listing-card shadow-sm">
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        <img src="@Model.ImageUrl" class="card-img-top listing-card-img" alt="@Model.Title" />
+    }
+    else
+    {
+        <div class="listing-card-img listing-card-noimg">Görsel yok</div>
+    }
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-primary">@Model.ListingType</span>
+            <partial name="~/Views/Listings/_DealBadge.cshtml" model="Model" />
+        </div>
+        <h6 class="card-title mb-1">@Model.Title</h6>
+        <div class="text-muted small mb-2">
+            @Model.City / @Model.District@(string.IsNullOrWhiteSpace(Model.Neighborhood) ? "" : " · " + Model.Neighborhood)
+        </div>
+        <div class="fw-bold fs-5">@(Model.Price.ToString("N0", tr) + suffix)</div>
+        <div class="small text-muted">@Model.RoomCount · @Model.NetSqm m² net · @Model.BuildingAge yaşında</div>
+    </div>
+    <div class="card-footer bg-white border-0">
+        <a asp-controller="Listings" asp-action="Details" asp-route-id="@Model.Id"
+           class="btn btn-outline-primary btn-sm w-100">Detaylar</a>
+    </div>
+</div>

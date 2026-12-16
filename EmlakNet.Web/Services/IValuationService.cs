@@ -1,4 +1,4 @@
-﻿using EmlakNet.Web.Models;
+using EmlakNet.Web.Models;
 
 namespace EmlakNet.Web.Services;
 
