@@ -5,7 +5,7 @@ using Microsoft.ML.Trainers.LightGbm;
 using System.Globalization;
 
 namespace EmlakNet.MLTrainer;
-
+//EmlakNet ML.NET Model Eğitici
 // 1. Veri Şeması (PropertyListing ve ValuationRecord ile birebir uyumlu)
 public class HousingData
 {
