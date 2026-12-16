@@ -24,7 +24,10 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Hakkında</a>
+                            <a class="nav-link text-dark" asp-controller="Listings" asp-action="Index">İlanlar &amp; Harita</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Valuation" asp-action="Index">Fiyat Tahmini</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Compare" asp-action="Index" data-compare-link>
@@ -34,6 +37,12 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Compare" asp-action="Regional">Bölgesel Analiz</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Listings" asp-action="MyListings">İlanlarım</a>
+                            </li>
+                        }
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
@@ -41,7 +50,10 @@
                             </li>
                         }
                     </ul>
-                    <ul class="navbar-nav ms-auto">
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        <li class="nav-item me-2">
+                            <a class="btn btn-success btn-sm" asp-controller="Listings" asp-action="Create">+ İlan Ekle</a>
+                        </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item d-flex align-items-center me-2">
