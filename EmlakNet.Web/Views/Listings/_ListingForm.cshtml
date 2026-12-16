@@ -1,0 +1,133 @@
+@model EmlakNet.Web.ViewModels.ListingFormViewModel
+@using EmlakNet.Web.ViewModels
+@{
+    var cities = (List<string>)ViewBag.Cities;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ListingType" class="form-label"></label>
+        <select asp-for="ListingType" asp-items="@(new SelectList(ListingOptions.ListingTypes))" class="form-select"></select>
+        <span asp-validation-for="ListingType" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="City" class="form-label"></label>
+        <select asp-for="City" asp-items="@(new SelectList(cities))" class="form-select" data-city-select></select>
+        <span asp-validation-for="City" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="District" class="form-label"></label>
+        <select asp-for="District" class="form-select" data-district-select
+                data-selected="@Model.District" data-placeholder="İlçe seçiniz">
+            <option value="">İlçe seçiniz</option>
+        </select>
+        <span asp-validation-for="District" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Neighborhood" class="form-label"></label>
+        <input asp-for="Neighborhood" class="form-control" />
+        <span asp-validation-for="Neighborhood" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Price" class="form-label"></label>
+        <input asp-for="Price" type="number" step="any" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="GrossSqm" class="form-label"></label>
+        <input asp-for="GrossSqm" type="number" class="form-control" />
+        <span asp-validation-for="GrossSqm" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="NetSqm" class="form-label"></label>
+        <input asp-for="NetSqm" type="number" class="form-control" />
+        <span asp-validation-for="NetSqm" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="RoomCount" class="form-label"></label>
+        <select asp-for="RoomCount" asp-items="@(new SelectList(ListingOptions.RoomCounts))" class="form-select"></select>
+        <span asp-validation-for="RoomCount" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="HeatingType" class="form-label"></label>
+        <select asp-for="HeatingType" asp-items="@(new SelectList(ListingOptions.HeatingTypes))" class="form-select"></select>
+        <span asp-validation-for="HeatingType" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="BathroomCount" class="form-label"></label>
+        <input asp-for="BathroomCount" type="number" class="form-control" />
+        <span asp-validation-for="BathroomCount" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="BuildingAge" class="form-label"></label>
+        <input asp-for="BuildingAge" type="number" class="form-control" />
+        <span asp-validation-for="BuildingAge" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="FloorNumber" class="form-label"></label>
+        <input asp-for="FloorNumber" type="number" class="form-control" />
+        <span asp-validation-for="FloorNumber" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="TotalFloors" class="form-label"></label>
+        <input asp-for="TotalFloors" type="number" class="form-control" />
+        <span asp-validation-for="TotalFloors" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 d-flex flex-wrap gap-4">
+        <div class="form-check">
+            <input asp-for="HasBalcony" class="form-check-input" />
+            <label asp-for="HasBalcony" class="form-check-label"></label>
+        </div>
+        <div class="form-check">
+            <input asp-for="HasElevator" class="form-check-input" />
+            <label asp-for="HasElevator" class="form-check-label"></label>
+        </div>
+        <div class="form-check">
+            <input asp-for="HasParking" class="form-check-input" />
+            <label asp-for="HasParking" class="form-check-label"></label>
+        </div>
+        <div class="form-check">
+            <input asp-for="InComplex" class="form-check-input" />
+            <label asp-for="InComplex" class="form-check-label"></label>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Latitude" class="form-label"></label>
+        <input asp-for="Latitude" type="number" step="any" class="form-control" />
+        <span asp-validation-for="Latitude" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Longitude" class="form-label"></label>
+        <input asp-for="Longitude" type="number" step="any" class="form-control" />
+        <span asp-validation-for="Longitude" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ImageUrl" class="form-label"></label>
+        <input asp-for="ImageUrl" class="form-control" />
+        <span asp-validation-for="ImageUrl" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label class="form-label">Haritadan Konum Seç</label>
+        <div id="location-map"></div>
+        <div class="form-text">Haritaya tıklayın ya da pini sürükleyin; enlem ve boylam otomatik dolar. Şehir seçince harita o şehre odaklanır.</div>
+    </div>
+</div>

@@ -1,0 +1,30 @@
+@model EmlakNet.Web.ViewModels.ListingFormViewModel
+@{
+    ViewData["Title"] = "İlan Ekle";
+}
+<link rel="stylesheet" href="~/css/listings.css" asp-append-version="true" />
+
+<h2 class="mb-3">Yeni İlan Ekle</h2>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <form id="listing-form" asp-action="Create" method="post">
+            <partial name="_ListingForm" model="Model" />
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">İlanı Yayınla</button>
+                <a asp-action="MyListings" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-4">
+        <partial name="_ValuationPanel" />
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>window.CITY_DISTRICTS = @Html.Raw((string)ViewBag.CityDistrictsJson);</script>
+    <script src="~/js/listing-filters.js" asp-append-version="true"></script>
+    <script src="~/js/location-picker.js" asp-append-version="true"></script>
+    <script src="~/js/live-valuation.js" asp-append-version="true"></script>
+}

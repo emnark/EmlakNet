@@ -1,0 +1,89 @@
+﻿@model EmlakNet.Web.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+<link rel="stylesheet" href="~/css/listings.css" asp-append-version="true" />
+
+<section class="bg-light rounded-3 p-4 p-md-5 mb-4">
+    <h1 class="display-6 fw-bold">Akıllı Konut Değerleme ve İlan Platformu</h1>
+    <p class="lead text-muted mb-4">
+        Yapay zekâ destekli adil fiyat tahmini ile ilanları karşılaştırın, fırsatları haritada görün.
+    </p>
+
+    <form asp-controller="Listings" asp-action="Index" method="get" class="row g-2">
+        <div class="col-md-4">
+            <input type="text" name="Keyword" class="form-control" placeholder="Başlık, ilçe veya mahalle ara" />
+        </div>
+        <div class="col-md-3">
+            <select name="City" class="form-select">
+                <option value="">Tüm şehirler</option>
+                @foreach (var c in Model.Cities)
+                {
+                    <option value="@c">@c</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="ListingType" class="form-select">
+                <option value="">Satılık ve Kiralık</option>
+                <option value="Satılık">Satılık</option>
+                <option value="Kiralık">Kiralık</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary">İlan Ara</button>
+        </div>
+    </form>
+
+    <div class="mt-3 text-muted small">Şu an yayında <strong>@Model.TotalListings</strong> ilan var.</div>
+</section>
+
+<section class="mb-5">
+    <h4 class="mb-3">İlanlar Haritada</h4>
+    <div class="card shadow-sm">
+        <div class="card-body p-2">
+            <div id="listings-map"></div>
+            <div id="map-status" class="small text-muted mt-1"></div>
+        </div>
+    </div>
+</section>
+
+@if (Model.TopDeals.Any())
+{
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">En İyi Fırsatlar</h4>
+            <a asp-controller="Listings" asp-action="Index" asp-route-SortBy="deal">Tümünü gör</a>
+        </div>
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            @foreach (var l in Model.TopDeals)
+            {
+                <div class="col"><partial name="~/Views/Listings/_ListingCard.cshtml" model="l" /></div>
+            }
+        </div>
+    </section>
+}
+
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Son Eklenen İlanlar</h4>
+        <a asp-controller="Listings" asp-action="Index">Tüm ilanlar</a>
+    </div>
+    @if (!Model.Latest.Any())
+    {
+        <div class="alert alert-info">Henüz ilan yok. İlk ilanı siz ekleyin!</div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+            @foreach (var l in Model.Latest)
+            {
+                <div class="col"><partial name="~/Views/Listings/_ListingCard.cshtml" model="l" /></div>
+            }
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/listings-map.js" asp-append-version="true"></script>
+}

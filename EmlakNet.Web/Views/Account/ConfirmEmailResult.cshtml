@@ -1,0 +1,11 @@
+@{ ViewData["Title"] = "Doğrulama Sonucu"; }
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="alert @(ViewBag.Success == true ? "alert-success" : "alert-danger") p-4 text-center shadow-sm">
+            <h4>@(ViewBag.Success == true ? "Doğrulama Başarılı" : "Doğrulama Hatası")</h4>
+            <p class="mb-3">@ViewBag.Message</p>
+            <a asp-action="Login" class="btn btn-primary">Giriş Yap</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,156 @@
+@using System.Globalization
+@model EmlakNet.Web.ViewModels.RegionalAnalyticsViewModel
+@{
+    ViewData["Title"] = "Bölgesel Analiz";
+    var tr = new CultureInfo("tr-TR");
+    var isRent = Model.ListingType == "Kiralık";
+    var suffix = isRent ? " TL/ay" : " TL";
+    var sqmSuffix = isRent ? " TL/m² (aylık)" : " TL/m²";
+}
+
+<h2 class="mb-3">Bölgesel Analiz</h2>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-sm-4 col-md-3">
+        <label class="form-label small mb-1" for="listingType">İlan tipi</label>
+        <select class="form-select" id="listingType" name="listingType">
+            @foreach (var type in new[] { "Satılık", "Kiralık" })
+            {
+                if (type == Model.ListingType)
+                {
+                    <option value="@type" selected>@type</option>
+                }
+                else
+                {
+                    <option value="@type">@type</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-sm-4 col-md-3">
+        <label class="form-label small mb-1" for="city">Şehir</label>
+        <select class="form-select" id="city" name="city">
+            <option value="">Tüm şehirler</option>
+            @foreach (var c in Model.Cities)
+            {
+                if (c == Model.City)
+                {
+                    <option value="@c" selected>@c</option>
+                }
+                else
+                {
+                    <option value="@c">@c</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Göster</button>
+    </div>
+</form>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-muted small">@Model.ListingType ilan sayısı</div>
+                <div class="fs-3 fw-bold">@Model.Regions.Sum(r => r.ListingCount)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-muted small">Fırsat ilan (değerinin en az %@EmlakNet.Web.Services.ListingDealHelper.Threshold.ToString("0") altında)</div>
+                <div class="fs-3 fw-bold text-success">@Model.Regions.Sum(r => r.OpportunityCount)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-muted small">Yapılan değerleme</div>
+                <div class="fs-3 fw-bold">@Model.Valuations.TotalCount</div>
+                @if (Model.Valuations.TotalCount > 0)
+                {
+                    <div class="small text-muted">Ortalama tahmin: @(Model.Valuations.AveragePredictedSalePrice.ToString("N0", tr)) TL</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5>İlçe bazında</h5>
+@if (!Model.Regions.Any())
+{
+    <div class="alert alert-info">Bu seçime uygun ilan bulunamadı.</div>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Şehir</th>
+                    <th>İlçe</th>
+                    <th class="text-end">İlan</th>
+                    <th class="text-end">Ort. fiyat</th>
+                    <th class="text-end">Ort. m² fiyatı</th>
+                    <th class="text-end">Fırsat oranı</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Regions)
+                {
+                    <tr>
+                        <td>@r.City</td>
+                        <td>@r.District</td>
+                        <td class="text-end">@r.ListingCount</td>
+                        <td class="text-end">@(r.AveragePrice.ToString("N0", tr) + suffix)</td>
+                        <td class="text-end">@(r.AveragePricePerSqm.ToString("N0", tr) + sqmSuffix)</td>
+                        <td class="text-end">@("%" + r.OpportunityRatePercent.ToString("0.#", tr))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="small text-muted">
+            Fırsat oranı: yapay zekanın biçtiği değerin en az %@EmlakNet.Web.Services.ListingDealHelper.Threshold.ToString("0") altında
+            fiyatlanan ilanların, değeri biçilmiş ilanlara oranı (ilan kartlarındaki "Fırsat" rozetiyle aynı kural).
+        </div>
+    </div>
+}
+
+<h5>Son değerlemeler</h5>
+@if (Model.Valuations.TotalCount == 0)
+{
+    <div class="alert alert-info">
+        Henüz değerleme yapılmadı.
+        <a asp-controller="Valuation" asp-action="Index">Anlık Fiyat Tahmini</a> sayfasından deneyebilirsiniz.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Konum</th>
+                    <th>Oda · Net m²</th>
+                    <th class="text-end">Tahmini değer</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model.Valuations.Recent)
+                {
+                    <tr>
+                        <td>@v.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm", tr)</td>
+                        <td>@v.City / @v.District</td>
+                        <td>@v.RoomCount · @v.NetSqm m²</td>
+                        <td class="text-end">@(v.PredictedSalePrice.ToString("N0", tr)) TL</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

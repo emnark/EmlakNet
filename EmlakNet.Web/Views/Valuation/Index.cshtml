@@ -1,0 +1,140 @@
+@model EmlakNet.Web.Models.ValuationRecord
+@{
+    ViewData["Title"] = "Yapay Zeka Konut Değerleme";
+    var recentRecords = ViewBag.RecentRecords as List<EmlakNet.Web.Models.ValuationRecord> ?? new();
+}
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">ML.NET Akıllı Konut Değerleme</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Calculate" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="City" class="form-label">Şehir</label>
+                                <select asp-for="City" class="form-select">
+                                    <option value="Ankara">Ankara</option>
+                                    <option value="İstanbul">İstanbul</option>
+                                    <option value="İzmir">İzmir</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="District" class="form-label">İlçe</label>
+                             <select asp-for="District" asp-items="ViewBag.Districts" class="form-select">
+    <option value="">-- İlçe Seçiniz --</option>
+</select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="GrossSqm" class="form-label">Brüt m²</label>
+                                <input asp-for="GrossSqm" type="number" class="form-control" value="120" min="35" max="500" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="NetSqm" class="form-label">Net m²</label>
+                                <input asp-for="NetSqm" type="number" class="form-control" value="105" min="25" max="450" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="RoomCount" class="form-label">Oda Sayısı</label>
+                                <select asp-for="RoomCount" class="form-select">
+                                    <option value="1+1">1+1</option>
+                                    <option value="2+1">2+1</option>
+                                    <option value="3+1" selected>3+1</option>
+                                    <option value="4+1">4+1</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="BuildingAge" class="form-label">Bina Yaşı</label>
+                                <input asp-for="BuildingAge" type="number" class="form-control" value="5" min="0" max="60" />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="FloorNumber" class="form-label">Bulunduğu Kat</label>
+                                <input asp-for="FloorNumber" type="number" class="form-control" value="3" min="0" max="40" />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="TotalFloors" class="form-label">Toplam Kat</label>
+                                <input asp-for="TotalFloors" type="number" class="form-control" value="8" min="1" max="40" />
+                            </div>
+
+                            <div class="col-md-8">
+                                <label asp-for="HeatingType" class="form-label">Isıtma Tipi</label>
+                                <select asp-for="HeatingType" class="form-select">
+                                    <option value="Kombi (Doğalgaz)">Kombi (Doğalgaz)</option>
+                                    <option value="Merkezi (Pay Ölçer)">Merkezi (Pay Ölçer)</option>
+                                    <option value="Yerden Isıtma">Yerden Isıtma</option>
+                                    <option value="Soba">Soba</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="BathroomCount" class="form-label">Banyo Sayısı</label>
+                                <input asp-for="BathroomCount" type="number" class="form-control" value="1" min="1" max="5" />
+                            </div>
+
+                            <div class="col-12 d-flex flex-wrap gap-4 pt-2">
+                                <div class="form-check">
+                                    <input asp-for="HasBalcony" class="form-check-input" type="checkbox" checked />
+                                    <label asp-for="HasBalcony" class="form-check-label">Balkon</label>
+                                </div>
+                                <div class="form-check">
+                                    <input asp-for="HasElevator" class="form-check-input" type="checkbox" checked />
+                                    <label asp-for="HasElevator" class="form-check-label">Asansör</label>
+                                </div>
+                                <div class="form-check">
+                                    <input asp-for="HasParking" class="form-check-input" type="checkbox" />
+                                    <label asp-for="HasParking" class="form-check-label">Otopark</label>
+                                </div>
+                                <div class="form-check">
+                                    <input asp-for="InComplex" class="form-check-input" type="checkbox" />
+                                    <label asp-for="InComplex" class="form-check-label">Site İçinde</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                                Tahmini Değeri Hesapla
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Son Değerleme Geçmişim</h5>
+                </div>
+                <div class="card-body">
+                    @if (!recentRecords.Any())
+                    {
+                        <p class="text-muted mb-0">Henüz kayıtlı değerleme sorgunuz bulunmuyor. Soldaki formu doldurarak anında piyasa değeri tahmini alabilirsiniz.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var item in recentRecords)
+                            {
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>@item.City / @item.District</strong>
+                                        <div class="small text-muted">@item.RoomCount • @item.NetSqm m² • @item.BuildingAge Yaş</div>
+                                    </div>
+                                    <a asp-action="Result" asp-route-id="@item.Id" class="badge bg-success text-decoration-none fs-6">
+                                        @item.PredictedSalePrice.ToString("N0") ₺
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
