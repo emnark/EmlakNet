@@ -20,3 +20,13 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+select.form-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+select.form-select::picker-icon {
+  display: none;
+}
